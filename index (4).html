@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="📊 Advisory">
+<title>📊 Advisory</title>
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --card: #111827;
+    --card2: #1a2236;
+    --border: #1e2d45;
+    --accent: #00e5a0;
+    --red: #ff4d6d;
+    --gold: #fbbf24;
+    --blue: #38bdf8;
+    --purple: #a78bfa;
+    --orange: #fb923c;
+    --text: #f1f5f9;
+    --muted: #64748b;
+    --radius: 14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;}
+  body{padding-bottom:72px;}
+
+  /* TOPBAR */
+  .topbar{
+    background:linear-gradient(135deg,#0a0f1e,#111827);
+    padding:16px 16px 12px;
+    text-align:center;
+    border-bottom:1px solid var(--border);
+    position:sticky;top:0;z-index:50;
+  }
+  .topbar h1{font-size:19px;font-weight:900;letter-spacing:1.5px;
+    background:linear-gradient(90deg,#00e5a0,#38bdf8);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .topbar p{font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:0.5px;}
+
+  /* BOTTOM TABS */
+  .tabbar{
+    position:fixed;bottom:0;left:0;right:0;
+    display:flex;background:#0a0f1e;
+    border-top:1px solid var(--border);
+    z-index:100;padding-bottom:env(safe-area-inset-bottom);
+  }
+  .tab{
+    flex:1;padding:9px 4px 7px;text-align:center;
+    font-size:9px;font-weight:700;color:var(--muted);
+    cursor:pointer;transition:all 0.2s;
+    border-top:2px solid transparent;text-transform:uppercase;letter-spacing:0.5px;
+  }
+  .tab.active{color:var(--accent);border-top-color:var(--accent);}
+  .tab .ti{font-size:19px;display:block;margin-bottom:2px;}
+
+  /* PAGES */
+  .page{display:none;padding:12px;}
+  .page.active{display:block;}
+
+  /* SECTION */
+  .section{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:var(--radius);padding:14px;margin-bottom:12px;
+  }
+  .section-title{
+    font-size:10px;font-weight:800;color:var(--accent);
+    text-transform:uppercase;letter-spacing:1.2px;
+    margin-bottom:12px;padding-bottom:9px;
+    border-bottom:1px solid var(--border);
+    display:flex;align-items:center;gap:6px;
+  }
+
+  /* TRADE TYPE GRID */
+  .type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+  .type-btn{
+    padding:10px 4px;border-radius:11px;
+    border:1.5px solid var(--border);
+    font-size:9px;font-weight:800;
+    color:var(--muted);cursor:pointer;
+    background:var(--card2);text-align:center;
+    transition:all 0.15s;line-height:1.3;
+    text-transform:uppercase;letter-spacing:0.3px;
+  }
+  .type-btn .ti2{font-size:18px;display:block;margin-bottom:3px;}
+  .type-btn.t-intraday  {border-color:#ff4d6d;color:#ff4d6d;background:rgba(255,77,109,0.08);}
+  .type-btn.t-swing     {border-color:#00e5a0;color:#00e5a0;background:rgba(0,229,160,0.08);}
+  .type-btn.t-positional{border-color:#38bdf8;color:#38bdf8;background:rgba(56,189,248,0.08);}
+  .type-btn.t-delivery  {border-color:#a78bfa;color:#a78bfa;background:rgba(167,139,250,0.08);}
+  .type-btn.t-indexopt  {border-color:#fbbf24;color:#fbbf24;background:rgba(251,191,36,0.08);}
+  .type-btn.t-stockopt  {border-color:#fb923c;color:#fb923c;background:rgba(251,146,60,0.08);}
+  .type-btn:not([class*="t-"]){opacity:0.45;}
+
+  /* FORM */
+  .form-row{margin-bottom:11px;}
+  .form-row label{
+    display:block;font-size:10px;font-weight:700;
+    color:var(--muted);text-transform:uppercase;
+    letter-spacing:0.7px;margin-bottom:5px;
+  }
+  .form-row input,.form-row select,.form-row textarea{
+    width:100%;padding:11px 13px;
+    border:1.5px solid var(--border);border-radius:10px;
+    font-size:15px;color:var(--text);
+    background:var(--card2);outline:none;
+    transition:border 0.2s;-webkit-appearance:none;
+  }
+  .form-row input::placeholder,.form-row textarea::placeholder{color:#334155;}
+  .form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:var(--accent);}
+  .form-row select option{background:#1a2236;}
+  .form-row textarea{min-height:60px;resize:vertical;}
+  .form-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .form-grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+
+  /* ACTION PILLS */
+  .action-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .act-btn{
+    padding:11px 8px;border-radius:11px;
+    border:1.5px solid var(--border);
+    font-size:12px;font-weight:800;
+    color:var(--muted);cursor:pointer;
+    background:var(--card2);text-align:center;
+    transition:all 0.15s;
+  }
+  .act-btn.a-active-buy  {border-color:#00e5a0;color:#00e5a0;background:rgba(0,229,160,0.1);}
+  .act-btn.a-active-sell {border-color:#ff4d6d;color:#ff4d6d;background:rgba(255,77,109,0.1);}
+
+  /* PILL ROW */
+  .pill-row{display:flex;gap:7px;flex-wrap:wrap;}
+  .pill{
+    padding:7px 14px;border-radius:20px;
+    border:1.5px solid var(--border);
+    font-size:12px;font-weight:700;
+    cursor:pointer;background:var(--card2);
+    color:var(--muted);transition:all 0.15s;
+  }
+  .pill.p-green.sel{background:#00e5a0;color:#0a0f1e;border-color:#00e5a0;}
+  .pill.p-red.sel  {background:#ff4d6d;color:#fff;border-color:#ff4d6d;}
+  .pill.p-blue.sel {background:#38bdf8;color:#0a0f1e;border-color:#38bdf8;}
+  .pill.p-gold.sel {background:#fbbf24;color:#0a0f1e;border-color:#fbbf24;}
+  .pill.p-green{color:#00e5a0;border-color:#00e5a0;}
+  .pill.p-red  {color:#ff4d6d;border-color:#ff4d6d;}
+  .pill.p-blue {color:#38bdf8;border-color:#38bdf8;}
+  .pill.p-gold {color:#fbbf24;border-color:#fbbf24;}
+
+  /* GENERATE BTN */
+  .btn-gen{
+    width:100%;padding:15px;
+    background:linear-gradient(135deg,#00e5a0,#00b07a);
+    color:#0a0f1e;border:none;border-radius:12px;
+    font-size:15px;font-weight:900;cursor:pointer;
+    letter-spacing:0.5px;
+    box-shadow:0 4px 18px rgba(0,229,160,0.25);
+    transition:transform 0.1s;margin-top:4px;
+  }
+  .btn-gen:active{transform:scale(0.98);}
+  .btn-gen.ipo-btn{background:linear-gradient(135deg,#fbbf24,#f59e0b);
+    box-shadow:0 4px 18px rgba(251,191,36,0.25);}
+
+  /* OUTPUT */
+  .out-wrap{display:none;}
+  .out-wrap.show{display:block;}
+  .out-label{font-size:10px;font-weight:800;color:var(--muted);
+    text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;}
+  .out-box{
+    background:#0d1929;border:1px solid var(--accent);
+    border-radius:13px;padding:16px;
+    font-size:15px;line-height:1.9;
+    white-space:pre-wrap;color:#e2f5ee;
+    font-family:inherit;margin-bottom:11px;
+    word-break:break-word;
+  }
+  .out-box.ipo-out{border-color:var(--gold);}
+  .btn-copy{
+    width:100%;padding:14px;background:#25D366;
+    color:#fff;border:none;border-radius:12px;
+    font-size:14px;font-weight:800;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    transition:transform 0.1s;
+    box-shadow:0 3px 12px rgba(37,211,102,0.3);
+  }
+  .btn-copy:active{transform:scale(0.98);}
+  .btn-copy.done{background:#128C7E;}
+
+  /* TOAST */
+  .toast{
+    position:fixed;bottom:82px;left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--accent);color:#0a0f1e;
+    padding:9px 20px;border-radius:25px;
+    font-size:13px;font-weight:800;
+    opacity:0;transition:all 0.3s;z-index:999;white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* HISTORY */
+  .hist-item{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:12px;padding:13px 14px;
+    margin-bottom:9px;cursor:pointer;transition:border-color 0.2s;
+  }
+  .hist-item:active{border-color:var(--accent);}
+  .hist-title{font-size:13px;font-weight:800;color:var(--text);}
+  .hist-time{font-size:10px;color:var(--muted);margin-top:2px;}
+  .hist-prev{font-size:11px;color:#334155;margin-top:5px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .empty{text-align:center;padding:50px 20px;color:var(--muted);font-size:14px;line-height:2.2;}
+
+  /* BADGE */
+  .trade-badge{
+    display:inline-block;padding:3px 10px;border-radius:20px;
+    font-size:10px;font-weight:800;letter-spacing:0.5px;
+    margin-left:auto;
+  }
+
+  /* DIVIDER */
+  .div{height:1px;background:var(--border);margin:11px 0;}
+
+  /* IPO section accent */
+  .ipo-section{border-color:#fbbf2440;}
+  .ipo-section .section-title{color:var(--gold);}
+
+  .opt-field{display:none;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>⚡ ADVISORY HUB</h1>
+  <p>GENERATE • COPY • SHARE IN SECONDS</p>
+</div>
+
+<!-- ═══════════════ TRADE PAGE ═══════════════ -->
+<div id="page-trade" class="page active">
+
+  <!-- STEP 1: TRADE TYPE -->
+  <div class="section">
+    <div class="section-title">🎯 Step 1 — Select Trade Type</div>
+    <div class="type-grid">
+      <div class="type-btn" id="tb-intraday"   onclick="setType('intraday')">
+        <span class="ti2">⚡</span>Intraday
+      </div>
+      <div class="type-btn" id="tb-swing"      onclick="setType('swing')">
+        <span class="ti2">🟢</span>Swing
+      </div>
+      <div class="type-btn" id="tb-positional" onclick="setType('positional')">
+        <span class="ti2">📊</span>Positional
+      </div>
+      <div class="type-btn" id="tb-delivery"   onclick="setType('delivery')">
+        <span class="ti2">📦</span>Delivery
+      </div>
+      <div class="type-btn" id="tb-indexopt"   onclick="setType('indexopt')">
+        <span class="ti2">📈</span>Index Opt
+      </div>
+      <div class="type-btn" id="tb-stockopt"   onclick="setType('stockopt')">
+        <span class="ti2">🔘</span>Stock Opt
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: STOCK / INSTRUMENT -->
+  <div class="section">
+    <div class="section-title">🔘 Step 2 — Instrument Details</div>
+
+    <div class="form-row">
+      <label>Stock / Index Name</label>
+      <input type="text" id="s-name" placeholder="e.g. BIOCON / NIFTY / BANKNIFTY">
+    </div>
+
+    <!-- OPTIONS FIELDS -->
+    <div id="opt-fields" class="opt-field">
+      <div class="form-grid2">
+        <div class="form-row">
+          <label>Strike Price</label>
+          <input type="number" id="s-strike" placeholder="e.g. 25000">
+        </div>
+        <div class="form-row">
+          <label>CE / PE</label>
+          <select id="s-cpe">
+            <option value="CE">CALL (CE)</option>
+            <option value="PE">PUT (PE)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Expiry Date</label>
+        <input type="text" id="s-expiry" placeholder="e.g. 27 March 2026">
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: ACTION -->
+  <div class="section">
+    <div class="section-title">📌 Step 3 — Action</div>
+
+    <!-- BUY / SELL -->
+    <div class="form-row">
+      <label>Direction</label>
+      <div class="action-grid">
+        <div class="act-btn a-active-buy" id="dir-buy"  onclick="setDir('BUY')">✅ BUY</div>
+        <div class="act-btn"              id="dir-sell" onclick="setDir('SELL')">🔴 SELL / SHORT</div>
+      </div>
+      <input type="hidden" id="s-dir" value="BUY">
+    </div>
+
+    <!-- ACTION TYPE -->
+    <div class="form-row">
+      <label>Buy / Entry Type</label>
+      <div class="pill-row" id="action-pills">
+        <div class="pill p-green sel" onclick="setAction('BUY AT',this)">Buy At</div>
+        <div class="pill p-green"     onclick="setAction('BUY ABOVE',this)">Buy Above</div>
+        <div class="pill p-blue"      onclick="setAction('BUY IN RANGE',this)">Buy in Range</div>
+        <div class="pill p-gold"      onclick="setAction('BUY IN SIP MODE',this)">SIP Mode</div>
+      </div>
+      <input type="hidden" id="s-action" value="BUY AT">
+    </div>
+
+    <!-- PRICE INPUTS -->
+    <div id="price-single">
+      <div class="form-row">
+        <label id="price-label">Price (₹)</label>
+        <input type="text" id="s-price" placeholder="e.g. 384">
+      </div>
+    </div>
+    <div id="price-range" style="display:none">
+      <div class="form-grid2">
+        <div class="form-row">
+          <label>Range Low (₹)</label>
+          <input type="text" id="s-price-lo" placeholder="e.g. 180">
+        </div>
+        <div class="form-row">
+          <label>Range High (₹)</label>
+          <input type="text" id="s-price-hi" placeholder="e.g. 200">
+        </div>
+      </div>
+    </div>
+    <div id="price-sip" style="display:none">
+      <div class="form-row">
+        <label>SIP Levels (use / to separate)</label>
+        <input type="text" id="s-price-sip" placeholder="e.g. 200 / 180 / 160">
+      </div>
+    </div>
+
+    <!-- OPTIONS ENTRY -->
+    <div id="opt-entry" style="display:none">
+      <div class="form-row">
+        <label>Buy Above Premium (₹)</label>
+        <input type="number" id="s-premium" placeholder="e.g. 100">
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: TARGETS & SL -->
+  <div class="section">
+    <div class="section-title">🎯 Step 4 — Targets & Stop Loss</div>
+
+    <div class="form-grid3">
+      <div class="form-row">
+        <label>🎯 Target 1</label>
+        <input type="text" id="t1" placeholder="₹ T1">
+      </div>
+      <div class="form-row">
+        <label>🎯 Target 2</label>
+        <input type="text" id="t2" placeholder="₹ T2">
+      </div>
+      <div class="form-row">
+        <label>🎯 Target 3</label>
+        <input type="text" id="t3" placeholder="₹ T3">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>🛑 Stop Loss (₹)</label>
+      <input type="text" id="s-sl" placeholder="e.g. 369">
+    </div>
+
+    <!-- TENURE (delivery / positional) -->
+    <div id="tenure-row" style="display:none">
+      <div class="form-row">
+        <label>📅 Tenure / Time Horizon</label>
+        <input type="text" id="s-tenure" placeholder="e.g. 3 to 18 months  or  1–2 weeks">
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5: EXTRA + DISCLAIMER -->
+  <div class="section">
+    <div class="section-title">📝 Step 5 — Note & Disclaimer</div>
+
+    <div class="form-row">
+      <label>Extra Note / Rationale (optional)</label>
+      <input type="text" id="s-note" placeholder="e.g. Strong breakout, Q3 results positive">
+    </div>
+
+    <div class="form-row">
+      <label>Disclaimer Style</label>
+      <div class="pill-row">
+        <div class="pill p-blue sel" id="disc-short" onclick="setDisc('short',this)">Short</div>
+        <div class="pill p-blue"     id="disc-full"  onclick="setDisc('full',this)">Full</div>
+        <div class="pill p-gold"     id="disc-hi"    onclick="setDisc('hi',this)">Hinglish</div>
+        <div class="pill p-blue"     id="disc-none"  onclick="setDisc('none',this)">None</div>
+      </div>
+      <input type="hidden" id="s-disc" value="short">
+    </div>
+
+    <button class="btn-gen" onclick="generateTrade()">⚡ GENERATE MESSAGE</button>
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="section out-wrap" id="trade-out-wrap">
+    <div class="out-label">📋 Preview — Ready to Copy & Share</div>
+    <div class="out-box" id="trade-output"></div>
+    <button class="btn-copy" id="trade-copy-btn" onclick="copyMsg('trade-output','trade-copy-btn')">
+      📋 Copy for WhatsApp / Telegram
+    </button>
+  </div>
+
+</div><!-- end trade page -->
+
+<!-- ═══════════════ IPO PAGE ═══════════════ -->
+<div id="page-ipo" class="page">
+
+  <div class="section ipo-section">
+    <div class="section-title">🏷️ IPO Details</div>
+
+    <div class="form-row">
+      <label>Company Name</label>
+      <input type="text" id="i-name" placeholder="e.g. Gaudium IVF">
+    </div>
+
+    <div class="form-row">
+      <label>Sector / Emoji Tag (optional)</label>
+      <input type="text" id="i-sector" placeholder="e.g. 🏥 Healthcare / ⚡ EV / 🏗️ Infra">
+    </div>
+
+    <div class="form-row">
+      <label>One-liner / Tagline</label>
+      <input type="text" id="i-tag" placeholder="e.g. India's 1st Listed IVF Clinic Chain">
+    </div>
+
+    <div class="form-grid2">
+      <div class="form-row">
+        <label>💰 Min Investment (₹)</label>
+        <input type="text" id="i-invest" placeholder="e.g. 14,931">
+      </div>
+      <div class="form-row">
+        <label>🎯 Listing Gain Est.</label>
+        <input type="text" id="i-gain" placeholder="e.g. ₹500 to ₹2,000">
+      </div>
+    </div>
+
+    <div class="form-grid2">
+      <div class="form-row">
+        <label>📅 Open Date</label>
+        <input type="text" id="i-open" placeholder="e.g. 10 Apr">
+      </div>
+      <div class="form-row">
+        <label>📅 Close Date</label>
+        <input type="text" id="i-close" placeholder="e.g. 12 Apr">
+      </div>
+      <div class="form-row">
+        <label>🎫 Listing Date</label>
+        <input type="text" id="i-list" placeholder="e.g. 17 Apr">
+      </div>
+      <div class="form-row">
+        <label>📈 GMP (₹)</label>
+        <input type="text" id="i-gmp" placeholder="e.g. +45 (14%)">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>✅ Key Positives (one per line)</label>
+      <textarea id="i-pos" placeholder="India's 1st Listed IVF Company&#10;IVF Sector Boom&#10;New Clinics Expansion&#10;Fair Valuation"></textarea>
+    </div>
+
+    <div class="form-row">
+      <label>⚠️ Key Risks (one per line, optional)</label>
+      <textarea id="i-risks" placeholder="High competition&#10;Low profitability"></textarea>
+    </div>
+
+    <div class="form-row">
+      <label>Recommendation</label>
+      <div class="pill-row">
+        <div class="pill p-green sel" id="irec-yes"     onclick="setIRec('SUBSCRIBE',this)">✅ Subscribe</div>
+        <div class="pill p-red"       id="irec-no"      onclick="setIRec('AVOID',this)">❌ Avoid</div>
+        <div class="pill p-gold"      id="irec-listing" onclick="setIRec('LISTING GAINS',this)">🚀 Listing Gains</div>
+        <div class="pill p-blue"      id="irec-lt"      onclick="setIRec('LONG TERM',this)">📦 Long Term</div>
+      </div>
+      <input type="hidden" id="i-rec" value="SUBSCRIBE">
+    </div>
+
+    <div class="form-row">
+      <label>Risk Profile</label>
+      <select id="i-risk">
+        <option value="All Investors">All Investors</option>
+        <option value="Moderate Risk Investors">Moderate Risk Investors</option>
+        <option value="Risky Investors Only">Risky Investors Only</option>
+        <option value="Long Term Investors Only">Long Term Investors Only</option>
+        <option value="Aggressive Investors">Aggressive Investors</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <label>Long Term View</label>
+      <input type="text" id="i-lt" placeholder="e.g. Listing pe!  or  Hold 2–3 years">
+    </div>
+
+    <div class="form-row">
+      <label>Disclaimer Language</label>
+      <div class="pill-row">
+        <div class="pill p-blue sel" id="ilang-en" onclick="setILang('en',this)">English</div>
+        <div class="pill p-gold"     id="ilang-hi" onclick="setILang('hi',this)">Hinglish</div>
+      </div>
+      <input type="hidden" id="i-lang" value="en">
+    </div>
+
+    <button class="btn-gen ipo-btn" onclick="generateIPO()">⚡ GENERATE IPO REVIEW</button>
+  </div>
+
+  <div class="section out-wrap ipo-section" id="ipo-out-wrap">
+    <div class="out-label">📋 Preview — Ready to Copy & Share</div>
+    <div class="out-box ipo-out" id="ipo-output"></div>
+    <button class="btn-copy" id="ipo-copy-btn" onclick="copyMsg('ipo-output','ipo-copy-btn')">
+      📋 Copy for WhatsApp / Telegram
+    </button>
+  </div>
+
+</div><!-- end ipo page -->
+
+<!-- ═══════════════ HISTORY PAGE ═══════════════ -->
+<div id="page-history" class="page">
+  <div class="section">
+    <div class="section-title">🕐 Message History <span style="margin-left:auto;font-size:10px;color:var(--muted)" id="hist-count"></span></div>
+    <div id="hist-list"><div class="empty">📭 No messages yet.<br>Generate a trade or IPO<br>advisory to see it here.</div></div>
+  </div>
+</div>
+
+<!-- BOTTOM TABS -->
+<div class="tabbar">
+  <div class="tab active" onclick="switchTab('trade',this)">
+    <span class="ti">📈</span>TRADE
+  </div>
+  <div class="tab" onclick="switchTab('ipo',this)">
+    <span class="ti">🏷️</span>IPO
+  </div>
+  <div class="tab" onclick="switchTab('history',this)">
+    <span class="ti">🕐</span>HISTORY
+  </div>
+</div>
+
+<div class="toast" id="toast">✅ Copied!</div>
+
+<script>
+// ─── STATE ───
+let tradeType = '';
+let direction = 'BUY';
+let actionType = 'BUY AT';
+let discStyle = 'short';
+let iRec = 'SUBSCRIBE';
+let iLang = 'en';
+let hist = [];
+try { hist = JSON.parse(localStorage.getItem('adv2_hist') || '[]'); } catch(e){}
+
+// ─── TAB SWITCH ───
+function switchTab(tab, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  el.classList.add('active');
+  if (tab === 'history') renderHist();
+}
+
+// ─── TRADE TYPE ───
+const typeMap = {
+  intraday:   { emoji:'⚡', label:'INTRADAY TRADE',       cls:'t-intraday',   opt:false, comm:false, tenure:false },
+  swing:      { emoji:'🟢', label:'SWING TRADE',          cls:'t-swing',      opt:false, comm:false, tenure:false },
+  positional: { emoji:'📊', label:'POSITIONAL TRADE',     cls:'t-positional', opt:false, comm:false, tenure:true  },
+  delivery:   { emoji:'📦', label:'DELIVERY TRADE',       cls:'t-delivery',   opt:false, comm:false, tenure:true  },
+  indexopt:   { emoji:'📈', label:'INDEX OPTION TRADE',   cls:'t-indexopt',   opt:true,  comm:false, tenure:false },
+  stockopt:   { emoji:'🔘', label:'STOCK OPTION TRADE',   cls:'t-stockopt',   opt:true,  comm:false, tenure:false },
+};
+
+function setType(t) {
+  tradeType = t;
+  const cfg = typeMap[t];
+  // reset all buttons
+  ['intraday','swing','positional','delivery','indexopt','stockopt'].forEach(k => {
+    const btn = document.getElementById('tb-' + k);
+    btn.className = 'type-btn';
+    if (k === t) btn.classList.add(cfg.cls);
+  });
+  // show/hide fields
+  document.getElementById('opt-fields').style.display   = cfg.opt   ? 'block' : 'none';
+  document.getElementById('opt-entry').style.display    = cfg.opt   ? 'block' : 'none';
+  document.getElementById('tenure-row').style.display   = cfg.tenure? 'block' : 'none';
+  // hide price single if option
+  if (cfg.opt) {
+    document.getElementById('price-single').style.display = 'none';
+    document.getElementById('price-range').style.display  = 'none';
+    document.getElementById('price-sip').style.display    = 'none';
+  } else {
+    setAction(actionType, null); // restore correct price input
+  }
+}
+
+// ─── DIRECTION ───
+function setDir(d) {
+  direction = d;
+  document.getElementById('s-dir').value = d;
+  document.getElementById('dir-buy').className  = 'act-btn' + (d==='BUY'  ? ' a-active-buy'  : '');
+  document.getElementById('dir-sell').className = 'act-btn' + (d==='SELL' ? ' a-active-sell' : '');
+}
+
+// ─── ACTION TYPE ───
+function setAction(val, clickedEl) {
+  actionType = val;
+  document.getElementById('s-action').value = val;
+  // update pill styles
+  document.querySelectorAll('#action-pills .pill').forEach(p => {
+    p.classList.remove('sel');
+  });
+  if (clickedEl) clickedEl.classList.add('sel');
+
+  const isRange = val === 'BUY IN RANGE';
+  const isSip   = val === 'BUY IN SIP MODE';
+  const isOpt   = tradeType === 'indexopt' || tradeType === 'stockopt';
+
+  document.getElementById('price-single').style.display = (!isRange && !isSip && !isOpt) ? 'block' : 'none';
+  document.getElementById('price-range').style.display  = isRange ? 'block' : 'none';
+  document.getElementById('price-sip').style.display    = isSip   ? 'block' : 'none';
+
+  const lbl = val === 'BUY ABOVE' ? 'Buy Above (₹)' : 'Price (₹)';
+  document.getElementById('price-label').textContent = lbl;
+}
+
+// ─── DISCLAIMER ───
+function setDisc(val, el) {
+  discStyle = val;
+  document.getElementById('s-disc').value = val;
+  document.querySelectorAll('#page-trade .pill').forEach(p => {
+    if(['disc-short','disc-full','disc-hi','disc-none'].includes(p.id)) p.classList.remove('sel');
+  });
+  el.classList.add('sel');
+}
+
+// ─── IPO REC ───
+function setIRec(val, el) {
+  iRec = val;
+  document.getElementById('i-rec').value = val;
+  ['irec-yes','irec-no','irec-listing','irec-lt'].forEach(id => {
+    document.getElementById(id).classList.remove('sel');
+  });
+  el.classList.add('sel');
+}
+function setILang(val, el) {
+  iLang = val;
+  document.getElementById('i-lang').value = val;
+  ['ilang-en','ilang-hi'].forEach(id => document.getElementById(id).classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+// ─── DISCLAIMER TEXT ───
+const discTexts = {
+  short: `Disclaimer: This is a personal view. Not responsible for your profits or losses.`,
+  full:  `⚠️ Disclaimer: This advisory is for educational & informational purposes only. It does not constitute investment advice. Please consult your financial advisor before investing. Market investments are subject to risk.`,
+  hi:    `⚠️ Disclaimer: Yeh sirf personal view hai. Apne risk pe invest karein. Profit ya loss ke liye hum zimmedar nahi hain.`,
+  none:  ``
+};
+
+// ─── GENERATE TRADE ───
+function generateTrade() {
+  const name   = (document.getElementById('s-name').value.trim()).toUpperCase();
+  const t1     = document.getElementById('t1').value.trim();
+  const t2     = document.getElementById('t2').value.trim();
+  const t3     = document.getElementById('t3').value.trim();
+  const sl     = document.getElementById('s-sl').value.trim();
+  const note   = document.getElementById('s-note').value.trim();
+  const disc   = discTexts[discStyle];
+
+  if (!name)      { alert('⚠️ Please enter Stock / Index Name'); return; }
+  if (!tradeType) { alert('⚠️ Please select a Trade Type'); return; }
+
+  const cfg    = typeMap[tradeType];
+  const isOpt  = tradeType === 'indexopt' || tradeType === 'stockopt';
+
+  // Build targets string
+  const tArr = [t1, t2, t3].filter(Boolean);
+  const tStr = tArr.length ? tArr.join(' / ') : '';
+
+  let msg = '';
+  msg += `${cfg.emoji} ${cfg.label}\n`;
+  if (!isOpt) msg += `🔘 ${direction} ♾️ ${name}\n`;
+
+  if (isOpt) {
+    const cpe     = document.getElementById('s-cpe').value;
+    const strike  = document.getElementById('s-strike').value.trim();
+    const expiry  = document.getElementById('s-expiry').value.trim();
+    const premium = document.getElementById('s-premium').value.trim();
+
+    // Line: BUY NIFTY 25000 CE
+    let optLine = `🔲 ${direction} ${name}`;
+    if (strike) optLine += ` ${strike} ${cpe}`;
+    msg += optLine + `\n`;
+
+    // Line: 27 March Expiry
+    if (expiry) msg += `📅 ${expiry} Expiry\n`;
+
+    // Line: BUY ABOVE @ 100
+    if (premium) msg += `🔲 ${direction} ABOVE 〰️ @ ${premium}\n`;
+
+  } else if (actionType === 'BUY IN RANGE') {
+    const lo = document.getElementById('s-price-lo').value.trim();
+    const hi = document.getElementById('s-price-hi').value.trim();
+    if (lo || hi) msg += `🔲 BUY IN RANGE 〰️ ₹${hi} / ₹${lo}\n`;
+
+  } else if (actionType === 'BUY IN SIP MODE') {
+    const sip = document.getElementById('s-price-sip').value.trim();
+    if (sip) {
+      const levels = sip.split('/').map(s => `₹${s.trim()}`).join(' / ');
+      msg += `🔲 BUY IN SIP MODE 〰️ ${levels}\n`;
+    }
+
+  } else {
+    const price = document.getElementById('s-price').value.trim();
+    if (price) msg += `🔲 ${actionType} 〰️ ₹${price}\n`;
+  }
+
+  if (tStr) {
+    const tFormatted = tArr.map(t => (isOpt ? t : `₹${t}`)).join(' / ');
+    msg += `🎯 TARGETS 〰️ ${tFormatted}\n`;
+  }
+
+  if (sl) {
+    msg += `🛑 STOPLOSS 〰️ ${isOpt ? '' : '₹'}${sl}\n`;
+  }
+
+  // tenure
+  const tenureEl = document.getElementById('s-tenure');
+  if (tenureEl && tenureEl.value.trim()) {
+    msg += `📅 TENURE 〰️ ${tenureEl.value.trim()}\n`;
+  }
+
+  if (note) msg += `📌 ${note}\n`;
+  if (disc) msg += disc;
+
+  showOut('trade-output', 'trade-out-wrap', 'trade-copy-btn', msg);
+  saveHist(`${cfg.emoji} ${name} — ${cfg.label}`, msg);
+}
+
+// ─── GENERATE IPO ───
+function generateIPO() {
+  const name   = document.getElementById('i-name').value.trim();
+  const sector = document.getElementById('i-sector').value.trim();
+  const tag    = document.getElementById('i-tag').value.trim();
+  const invest = document.getElementById('i-invest').value.trim();
+  const gain   = document.getElementById('i-gain').value.trim();
+  const open   = document.getElementById('i-open').value.trim();
+  const close  = document.getElementById('i-close').value.trim();
+  const listD  = document.getElementById('i-list').value.trim();
+  const gmp    = document.getElementById('i-gmp').value.trim();
+  const pos    = document.getElementById('i-pos').value.trim();
+  const risks  = document.getElementById('i-risks').value.trim();
+  const risk   = document.getElementById('i-risk').value;
+  const lt     = document.getElementById('i-lt').value.trim();
+
+  if (!name) { alert('⚠️ Please enter Company Name'); return; }
+
+  const sectorTag = sector || '🏢';
+  let msg = '';
+  msg += `📢 ${name.toUpperCase()} IPO ${sectorTag}\n`;
+  if (tag) msg += `${tag}\n`;
+  msg += `━━━━━━━━━━━━━━━━\n`;
+
+  if (invest) msg += `💰 Investment — ₹${invest}\n`;
+  if (gain)   msg += `🎯 Possible Listing Gain — ${gain}\n`;
+  if (gmp)    msg += `📈 GMP — ₹${gmp}\n`;
+  if (open || close || listD) {
+    msg += `━━━━━━━━━━━━━━━━\n`;
+    if (open)  msg += `📅 Open: ${open}`;
+    if (close) msg += `  |  Close: ${close}`;
+    if (open || close) msg += `\n`;
+    if (listD) msg += `🚀 Listing: ${listD}\n`;
+  }
+
+  if (pos.trim()) {
+    msg += `━━━━━━━━━━━━━━━━\n`;
+    const posIcons = ['🥇','📈','🏗️','✅','💎','🔥','⭐','💪','🌟','🎯'];
+    pos.split('\n').forEach((p, i) => {
+      if (p.trim()) msg += `${posIcons[i % posIcons.length]} ${p.trim()}\n`;
+    });
+  }
+
+  if (risks.trim()) {
+    msg += `━━━━━━━━━━━━━━━━\n`;
+    risks.split('\n').forEach(r => {
+      if (r.trim()) msg += `⚠️ ${r.trim()}\n`;
+    });
+  }
+
+  msg += `━━━━━━━━━━━━━━━━\n`;
+
+  const recEmoji = iRec === 'SUBSCRIBE' ? '✅' : iRec === 'AVOID' ? '❌' : iRec === 'LISTING GAINS' ? '🚀' : '📦';
+  msg += `👉 Retail Apply — ${recEmoji} ${iRec}\n`;
+  msg += `⚠️ ${risk}\n`;
+  if (lt) msg += `📢 Long Term View — ${lt} 🔔\n`;
+  msg += `━━━━━━━━━━━━━━━━\n`;
+
+  if (iLang === 'hi') {
+    msg += `⚠️ Disclaimer: Yeh sirf information ke liye hai. Investment apni risk pe karein.`;
+  } else {
+    msg += `⚠️ Disclaimer: For informational purposes only. Invest at your own risk.`;
+  }
+
+  showOut('ipo-output', 'ipo-out-wrap', 'ipo-copy-btn', msg);
+  saveHist(`🏷️ ${name.toUpperCase()} IPO`, msg);
+}
+
+// ─── SHOW OUTPUT ───
+function showOut(boxId, wrapId, btnId, msg) {
+  document.getElementById(boxId).textContent = msg;
+  document.getElementById(wrapId).classList.add('show');
+  const btn = document.getElementById(btnId);
+  btn.className = 'btn-copy';
+  btn.textContent = '📋 Copy for WhatsApp / Telegram';
+  setTimeout(() => document.getElementById(wrapId).scrollIntoView({ behavior:'smooth', block:'start' }), 120);
+}
+
+// ─── COPY ───
+function copyMsg(boxId, btnId) {
+  const text = document.getElementById(boxId).textContent;
+  const btn  = document.getElementById(btnId);
+  const done = () => {
+    btn.className = 'btn-copy done';
+    btn.textContent = '✅ Copied! Paste in Group Now';
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  };
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fbCopy(text, done));
+  } else { fbCopy(text, done); }
+}
+function fbCopy(text, cb) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0;';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); cb(); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+// ─── HISTORY ───
+function saveHist(title, msg) {
+  hist.unshift({ title, msg, time: new Date().toLocaleString('en-IN') });
+  if (hist.length > 50) hist = hist.slice(0, 50);
+  try { localStorage.setItem('adv2_hist', JSON.stringify(hist)); } catch(e){}
+}
+function renderHist() {
+  const el = document.getElementById('hist-list');
+  document.getElementById('hist-count').textContent = hist.length ? hist.length + ' messages' : '';
+  if (!hist.length) {
+    el.innerHTML = '<div class="empty">📭 No messages yet.<br>Generate a trade or IPO<br>advisory to see it here.</div>';
+    return;
+  }
+  el.innerHTML = hist.map((h,i) => `
+    <div class="hist-item" onclick="copyFromHist(${i})">
+      <div class="hist-title">${h.title}</div>
+      <div class="hist-time">🕐 ${h.time}</div>
+      <div class="hist-prev">${h.msg.substring(0,80)}...</div>
+    </div>
+  `).join('');
+}
+function copyFromHist(i) {
+  const text = hist[i].msg;
+  const done = () => {
+    const t = document.getElementById('toast');
+    t.textContent = '✅ Copied! Paste in Group';
+    t.classList.add('show');
+    setTimeout(() => { t.classList.remove('show'); t.textContent = '✅ Copied!'; }, 2200);
+  };
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fbCopy(text, done));
+  } else { fbCopy(text, done); }
+}
+
+// ─── INIT: pre-select first type ───
+window.addEventListener('DOMContentLoaded', () => {
+  setType('swing');
+});
+</script>
+</body>
+</html>
